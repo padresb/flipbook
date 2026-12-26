@@ -1,8 +1,24 @@
 # Flipbook for VioletOS
 
+**Animate frame by frame.**
+
+Tap the **ⓘ** button at the top right of the main screen for a short guide with examples. Scroll to read more. Tap Back or swipe right from the left edge to return.
+
+<img src="preview.png" width="245" alt="Flipbook in Violet Agent Preview"> <img src="guide.png" width="245" alt="First steps in the Flipbook guide">
+
+[Download v0.2.0](https://github.com/padresb/flipbook/releases/tag/v0.2.0) · [VioletOS mission #190](https://github.com/Immortal-Protocols/VioletOS/issues/190)
+
+The two screens above are from the AArch64 build in Violet Agent Preview. All 17 host tests passed. The guide works offline and requires no additional permissions.
+
+## Get started
+
 Tap **New flipbook**, sketch a shape and tap **+ Frame**. The new sheet is blank. A faint trace of the previous drawing helps you place the next one. Draw the shape a little farther along, then tap the center of the ring to watch it move.
 
+<details><summary>Earlier examples from v0.1.0</summary>
+
 <img src="gallery.png" width="200" alt="Gallery with four hand-drawn loops"> <img src="editor.png" width="200" alt="Paper airplane with the previous frame showing faintly underneath"> <img src="night.png" width="200" alt="The paper airplane editor in dark mode">
+
+</details>
 
 ## Drawing a loop
 

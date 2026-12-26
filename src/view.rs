@@ -23,7 +23,7 @@ pub fn hit(a: &App, px: i32, py: i32) -> Option<Action> {
     if !(0..720).contains(&px) || !(60..1488).contains(&py) { return None; }
     let (x, y) = (px / 2, py / 2);
     if a.id.is_none() {
-        if y < 83 && x >= 266 && !a.ids.is_empty() { return Some(Manage); }
+        if y < 83 && (252..310).contains(&x) && !a.ids.is_empty() { return Some(Manage); }
         for (i, cover) in a.covers.iter().enumerate() {
             let left = 12 + 170 * (i % 2) as i32;
             let top = 94 + 222 * (i / 2) as i32;
@@ -39,7 +39,7 @@ pub fn hit(a: &App, px: i32, py: i32) -> Option<Action> {
     }
     if y < 82 && x < 102 { return Some(Back); }
     if x < 8 || (x < 18 && (82..405).contains(&y)) { return Some(Edge); }
-    if y < 82 && x >= 270 && a.book.can_undo() { return Some(Undo); }
+    if y < 82 && (252..310).contains(&x) && a.book.can_undo() { return Some(Undo); }
     if cell(px, py).is_some() { return Some(Paper); }
     if !(8..352).contains(&x) { return None; }
     match y {
@@ -111,7 +111,7 @@ fn thumbnail(c: &mut Canvas, pixels: &[u8], x: i32, y: i32, side: i32, bg: Color
 }
 
 fn gallery(c: &mut Canvas, f: &Typography, a: &App, g: &Roles, b: &Roles) {
-    f.label_mid(c, style(18., 500), "Flipbook", 0., 360., 46., g.ink_1);
+    crate::help::header_ink(c, f, "Flipbook", crate::SUBTITLE, g.ink_1, g.ink_2);
     if a.ids.is_empty() {
         // Three stacked sheets show the same ball in successive positions.
         for i in 0..3 {
@@ -125,10 +125,11 @@ fn gallery(c: &mut Canvas, f: &Typography, a: &App, g: &Roles, b: &Roles) {
             }
         }
         mid(c, f, "Draw your first loop", 180., 448., 21., g.ink_1);
-        mid(c, f, "Each new frame starts blank with", 180., 486., 14., g.ink_2);
-        mid(c, f, "a faint trace of the last drawing.", 180., 506., 14., g.ink_2);
+        mid(c, f, "Start a new flipbook and draw a ball.", 180., 486., 14., g.ink_2);
+        mid(c, f, "Tap + Frame and draw it a little higher.", 180., 506., 14., g.ink_2);
+        mid(c, f, "Tap play to watch it move.", 180., 526., 14., g.ink_2);
     } else {
-        f.label_end(c, style(14., 500), if a.manage { "Done" } else { "Edit" }, 337., 46., g.ink_1);
+        mid(c, f, if a.manage { "Done" } else { "Edit" }, 281., 45., 14., g.ink_1);
     }
     for (i, cover) in a.covers.iter().enumerate() {
         let x = 12. + (i % 2) as f32 * 170.;
@@ -179,7 +180,7 @@ pub fn paper(c: &mut Canvas, f: &Typography, a: &App, b: &Roles) {
         }
     }
     if !playing && empty && a.book.count() == 1 && a.down != Some(Paper) {
-        mid(c,f,"Draw here",180.,242.,17.,b.ink_2);
+        mid(c,f,"Draw your first frame here",180.,242.,17.,b.ink_2);
     }
 }
 
@@ -216,10 +217,10 @@ fn dial(c: &mut Canvas, f: &Typography, a: &App, b: &Roles) {
 }
 
 fn editor(c: &mut Canvas, f: &Typography, a: &App, id: u16, g: &Roles, b: &Roles) {
-    for d in [-1.,1.] { c.line(36.,112.,49.,112.+d*13.,3.5,g.ink_1); }
-    f.label(c,style(14.,500),"Gallery",31.,46.,g.ink_1);
-    f.label_mid(c,style(18.,500),&format!("Loop {id:02}"),0.,360.,46.,g.ink_1);
-    f.label_end(c,style(14.,500),"Undo",337.,46.,if a.book.can_undo(){g.ink_1}else{g.ink_3});
+    for d in [-1.,1.] { c.line(36.,90.,49.,90.+d*13.,3.5,g.ink_1); }
+    f.label(c,style(14.,500),"Gallery",31.,35.,g.ink_1);
+    crate::help::header_ink(c, f, &format!("Loop {id:02}"), crate::SUBTITLE, g.ink_1, g.ink_2);
+    mid(c,f,"Undo",281.,45.,14.,if a.book.can_undo(){g.ink_1}else{g.ink_3});
     paper(c,f,a,b);
     key(c,a,f,b,Pen,[12.,414.,69.,43.],"Pen",!a.erasing);
     key(c,a,f,b,Erase,[85.,414.,69.,43.],"Erase",a.erasing);

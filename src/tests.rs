@@ -45,7 +45,7 @@ fn draw_trace_copy_cancel_undo_and_return_to_gallery() {
     a.press(679, 803, 100);
     a.cancel();
     assert_eq!(a.book.get(159, 159), 0);
-    tap(&mut a, 620, 112);
+    tap(&mut a, 562, 112);
     assert_eq!(a.book.count(), 2);
     a.press(4, 460, 120);
     a.release(256, 502, 220);
@@ -69,7 +69,7 @@ fn gallery_pages_confirm_book_removal_and_never_replace_unreadable_books() {
     assert!(a.id.is_none() && !a.message.is_empty());
     tap(&mut a, 642, 1140);
     assert_eq!(a.page, 1);
-    tap(&mut a, 622, 112);
+    tap(&mut a, 562, 112);
     tap(&mut a, 100, 230);
     assert_eq!(a.armed, Some(2));
     assert!(library::load(&dir.0, 2).is_ok());
@@ -143,7 +143,7 @@ fn wheel_coasts_until_a_tap_and_eraser_only_changes_the_selected_frame() {
     tap(&mut a, 140, 484);
     assert_eq!(a.book.get(25, 80), 0);
     assert_eq!(a.book.frame(i-1).unwrap()[80*engine::SIDE+25], 255);
-    tap(&mut a, 620, 112);
+    tap(&mut a, 562, 112);
     assert_eq!(a.book.get(25, 80), 255);
 }
 
@@ -276,4 +276,17 @@ fn render_both_appearances_and_check_exact_canvas_edges() {
     a.playing = Some((8, 0));
     view::draw(&a, &mut c, &f, &g, &b);
     assert_eq!(c.px[at], b.key, "a blank frame stays blank in playback");
+}
+
+#[test]
+fn info_target_never_undoes_a_stroke_or_starts_gallery_editing() {
+    let dir = Scratch::new();
+    let mut a = App::new(&dir.0);
+    a.activate(Action::New, 0);
+    tap(&mut a, 240, 364);
+    assert_eq!(view::hit(&a, 562, 112), Some(Action::Undo));
+    assert_eq!(view::hit(&a, 668, 100), None);
+    a.back();
+    assert_eq!(view::hit(&a, 562, 112), Some(Action::Manage));
+    assert_eq!(view::hit(&a, 668, 100), None);
 }

@@ -1,6 +1,23 @@
 mod engine;
 mod library;
 mod view;
+mod help;
+
+pub const SUBTITLE: &str = "Animate frame by frame";
+pub const GUIDE: &[(&str, &str)] = &[
+    ("Make a bouncing ball",
+     "Tap New flipbook and draw a ball. Tap + Frame, then draw the ball a little higher. Add a third frame moving down. Tap the center of the ring to play."),
+    ("Trace the motion",
+     "A faint copy of the last frame helps you line up your next drawing. Drag Trace left or right to change its strength. It disappears during playback."),
+    ("Find a frame",
+     "Tap a thumbnail or slide around the ring. Flick the ring to coast and tap to stop."),
+    ("Edit a drawing",
+     "Tap the brush size to change it. Copy duplicates a frame. Undo reverses strokes and frame edits."),
+    ("Set the pace",
+     "Use + and − beside fps to adjust frames per second. Higher numbers make the loop faster."),
+    ("Keep your work",
+     "Edits save automatically. Tap Gallery to open another book."),
+];
 
 use std::{io, path::{Path, PathBuf}, sync::mpsc::RecvTimeoutError, time::{Duration, Instant}};
 use violet::{device::{FOCUS_LOST, LIFECYCLE, QUIT, TOUCH_DOWN, TOUCH_MOVE, TOUCH_UP}, faceplate as fp, Screen};
@@ -289,28 +306,41 @@ fn main() -> io::Result<()> {
     let mut app = App::new(Path::new(ROOT));
     let clock = Instant::now();
     let millis = || clock.elapsed().as_millis() as u64;
+    let mut guide = help::Guide::default();
     let mut dirty = true;
     loop {
         let now = millis();
+        dirty |= guide.tick();
         dirty |= app.tick(now);
         let wait = app.wait(now);
         if dirty {
-            view::draw(&app, &mut c, &fonts, fp::g(), fp::b());
+            if !guide.open() {
+                view::draw(&app, &mut c, &fonts, fp::g(), fp::b());
+            }
+            guide.draw(&mut c, &fonts);
             screen.show_all(&c);
             dirty = false;
         }
         // Drawing and presenting count against the next frame's budget.
-        match events.recv_timeout(wait.saturating_sub(Duration::from_millis(millis() - now))) {
+        match events.recv_timeout(guide.wait(wait).saturating_sub(Duration::from_millis(millis() - now))) {
             Ok(e) => {
                 let now = millis();
                 match e.kind {
                     LIFECYCLE if e.value == QUIT => return Ok(()),
                     LIFECYCLE if e.value == FOCUS_LOST => {
                         app.cancel();
+                        guide.cancel_touch();
                         app.playing = None;
                         continue;
                     }
                     LIFECYCLE if e.focus_gained() => { fp::refresh(); app.cancel(); }
+                    _ if guide.handle(&e, app.down.is_none()) => {
+                        if guide.open() {
+                            app.wheel.stop();
+                            app.playing = None;
+                            app.armed = None;
+                        }
+                    }
                     TOUCH_DOWN => app.press(e.x, e.y, now),
                     TOUCH_MOVE => {
                         app.drag(e.x, e.y, now);
